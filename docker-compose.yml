@@ -1,0 +1,126 @@
+# Tam yığın: postgres, redis, migrate (tek seferlik), api, worker, beat, dashboard (+ "proxy" profiliyle Caddy/TLS).
+#
+#   Geliştirme altyapısı:  docker compose up -d --wait postgres redis
+#   Tüm yığın (yerel):     docker compose up -d --build            → panel http://127.0.0.1:3000
+#   Üretim (TLS):          DOMAIN=panel.ornek.com docker compose --profile proxy up -d --build
+#
+# Sırlar yalnızca .env dosyasından / ortamdan gelir; imajlara girmez (.dockerignore). DRY_RUN varsayılanı true'dur.
+# API portu dışarı açılmaz: panel /api/* isteklerini iç ağdan iletir, webhook'lar Caddy üzerinden /webhooks/* ile gelir.
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  image: social-ads-backend:${IMAGE_TAG:-local}
+  env_file:
+    - path: .env
+      required: false
+  environment: &backend-env
+    DATABASE_URL: postgresql+psycopg://socialads:${POSTGRES_PASSWORD:-socialads}@postgres:5432/socialads
+    REDIS_URL: redis://redis:6379/0
+    LOCAL_STORAGE_DIR: /data/storage
+  volumes:
+    - ./config:/srv/config:ro
+    - storage:/data/storage
+  restart: unless-stopped
+  depends_on: &backend-deps
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+    migrate: { condition: service_completed_successfully }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: socialads
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-socialads}
+      POSTGRES_DB: socialads
+      TZ: Europe/Istanbul
+    ports: ["127.0.0.1:5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U socialads -d socialads"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    expose: ["8000"]
+
+  worker:
+    <<: *backend
+    command: ["celery", "-A", "app.scheduling.celery_app:celery_app", "worker",
+              "-Q", "default,realtime", "--concurrency", "2", "-l", "INFO"]
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.scheduling.celery_app:celery_app inspect ping -d celery@$$HOSTNAME --timeout 5 >/dev/null"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 30s
+
+  # Zamanlayıcı TEK örnek çalışmalıdır (ölçeklenirse işler çift tetiklenir).
+  beat:
+    <<: *backend
+    command: ["celery", "-A", "app.scheduling.celery_app:celery_app", "beat", "-l", "INFO",
+              "--schedule", "/tmp/celerybeat-schedule"]
+    healthcheck:
+      disable: true
+    deploy:
+      replicas: 1
+
+  dashboard:
+    build:
+      context: ./dashboard
+      args:
+        API_INTERNAL_URL: http://api:8000
+    image: social-ads-dashboard:${IMAGE_TAG:-local}
+    ports: ["127.0.0.1:${DASHBOARD_PORT:-3000}:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+  # TLS ters vekil (Let's Encrypt). Üretimde zorunlu: oturum çerezi Secure bayraklıdır.
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["proxy"]
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}  # üretimde gerçek alan adı verin
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      dashboard: { condition: service_started }
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  storage:
+  caddy_data:
+  caddy_config:

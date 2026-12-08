@@ -1,0 +1,16 @@
+# Rakip listesi (M1 haftalık strateji). config/competitors.yaml olarak kopyalayın (git'e girmez).
+# facebook_page_id: Ad Library API sorgusu için (TR ticari reklamlarında API sonucu boş dönebilir;
+# bkz. docs/MEDIA_BUYER.md). notes: ekibin Ad Library web arayüzünde / sosyal medyada yaptığı
+# manuel gözlemler — LLM bunları "manuel_not" kaynağı olarak kullanır.
+competitors:
+  - name: "Rakip A"
+    facebook_page_id: ""
+    website: "https://rakip-a.example"
+    notes:
+      - "Son 3 haftadır aynı UGC videoyu kullanıyor; hook: 'Sabah kahvemi değiştirdim'"
+      - "Ücretsiz kargo vurgusu her reklamda var"
+  - name: "Rakip B"
+    facebook_page_id: ""
+    website: "https://rakip-b.example"
+    notes:
+      - "Fiyat odaklı carousel reklamlar; indirim kodu yok"

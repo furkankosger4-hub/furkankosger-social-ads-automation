@@ -1,0 +1,43 @@
+# Aşama 2 örnek çıktıları için KURGUSAL demo marka. Gerçek bir işletme değildir.
+brand:
+  name: "Kavrulmuş"
+  business_model: "e-ticaret"
+  value_proposition: "Haftada bir kavrulan nitelikli kahve çekirdekleri, abonelikle iki günde kapında."
+  website_url: "https://kavrulmus.example"
+  default_landing_url: "https://kavrulmus.example/abonelik"
+  booking_or_product_url: "https://kavrulmus.example/abonelik"
+  language: "tr-TR"
+
+audience:
+  demographics: "25-40 yaş, beyaz yaka, büyükşehirde yaşayan kahve meraklıları"
+  locations: ["İstanbul", "Ankara", "İzmir"]
+  interests: ["nitelikli kahve", "french press", "ev ofisi"]
+  pain_points:
+    - "Marketteki kahvenin bayat ve aromasız olması"
+    - "Her ay kahve bitince sipariş vermeyi unutmak"
+
+voice:
+  tone: ["samimi", "bilgili", "sakin"]
+  formality: "sen"
+  emoji_policy: "ölçülü"
+  do: ["Kavurma tarihini ve tazeliği vurgula", "Somut demleme ipuçları ver"]
+  dont: ["Sağlık iddiasında bulunma", "Rakip markaları kötüleme"]
+
+guardrails:
+  banned_words: ["garanti", "%100", "mucize", "en ucuz", "bedava"]
+  banned_patterns: []
+  required_disclaimers: []
+  restricted_categories: []
+  max_hashtags: 6
+  max_primary_text_chars: 400
+  max_headline_chars: 40
+
+offers:
+  - id: "ilkay20"
+    description: "İlk abonelik ayında %20 indirim"
+    code: "ILKAY20"
+    valid_until: null
+
+support:
+  human_escalation_keywords: ["iade", "şikayet", "tüketici hakem"]
+  faq_url: "https://kavrulmus.example/sss"

@@ -1,0 +1,18 @@
+# Sırlar ve yerel durum imaja girmez (sırlar yalnızca çalışma anında ortam değişkeniyle verilir).
+.env
+.env.*
+!.env.example
+.git
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.ruff_cache
+**/.venv
+var
+dashboard/node_modules
+dashboard/.next
+dashboard/test-results
+dashboard/playwright-report
+dashboard/tsconfig.tsbuildinfo
+config/brand.yaml
+config/competitors.yaml

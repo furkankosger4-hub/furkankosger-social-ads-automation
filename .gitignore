@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+config/brand.yaml
+config/competitors.yaml
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+*.egg-info/
+node_modules/
+.next/
+.DS_Store
+var/

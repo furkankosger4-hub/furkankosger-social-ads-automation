@@ -1,0 +1,55 @@
+# Marka rehberi (brand guardrails). config/brand.yaml olarak kopyalayın ve doldurun.
+# Bu dosya gizli bilgi içermez; sürüm kontrolüne eklenebilir.
+brand:
+  name: "MARKA_ADI"
+  business_model: "e-ticaret"          # e-ticaret | saas | yerel_hizmet | b2b
+  value_proposition: "KISA_AÇIKLAMA"
+  website_url: "https://example.com"
+  default_landing_url: "https://example.com/urun"
+  booking_or_product_url: "https://example.com/urun"
+  language: "tr-TR"
+
+audience:
+  demographics: "25-44 yaş, kadın ağırlıklı"
+  locations: ["İstanbul", "Ankara", "İzmir"]
+  interests: ["örnek ilgi alanı 1", "örnek ilgi alanı 2"]
+  pain_points:
+    - "Örnek acı noktası 1"
+    - "Örnek acı noktası 2"
+
+voice:
+  tone: ["samimi", "güven veren", "uzman"]
+  formality: "sen"                     # sen | siz
+  emoji_policy: "ölçülü"               # yok | ölçülü | serbest
+  do:
+    - "Somut fayda ve rakam kullan"
+    - "Kısa, net cümleler kur"
+  dont:
+    - "Abartılı vaatlerde bulunma"
+    - "Rakip markaları isimle kötüleme"
+
+guardrails:
+  banned_words:
+    - "garanti"
+    - "%100"
+    - "mucize"
+    - "kesin sonuç"
+  # Meta/TikTok reklam politikaları gereği kişisel özelliklere doğrudan atıf yasaktır
+  # (ör. "Kilolu musun?", "Borçlu musun?"). Bu kalıplar Aşama 2'de denetlenir.
+  banned_patterns:
+    - "(?i)\\b(sen|siz)\\s+\\w*\\s*(kilolu|şişman|borçlu|hasta|depresyonda)\\b"
+  required_disclaimers: []
+  restricted_categories: []            # ör. "finans", "sağlık", "alkol" — ek onay gerektirir
+  max_hashtags: 8
+  max_primary_text_chars: 500
+  max_headline_chars: 40
+
+offers:
+  - id: "hosgeldin10"
+    description: "İlk siparişte %10 indirim"
+    code: "HOSGELDIN10"
+    valid_until: null
+
+support:
+  human_escalation_keywords: ["avukat", "dava", "tüketici hakem", "iade", "dolandırıcı", "şikayetvar"]
+  faq_url: "https://example.com/sss"
